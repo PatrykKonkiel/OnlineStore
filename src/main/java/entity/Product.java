@@ -1,6 +1,7 @@
 package entity;
 
 import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
@@ -9,6 +10,7 @@ public abstract class Product {
     private final long id;
     private String name;
     private BigDecimal price;
+    @Setter
     private int availableQuantity;
 
     public Product(long id, String name, BigDecimal price, int availableQuantity) {

@@ -33,6 +33,10 @@ public class Cart {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    public int getQuantity(Long productId) {
+        return items.get(productId).getQuantity();
+    }
+
     public List<CartItem> getItems() {
         return List.copyOf(items.values());
     }
