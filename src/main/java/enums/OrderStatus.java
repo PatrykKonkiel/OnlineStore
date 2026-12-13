@@ -3,6 +3,6 @@ package enums;
 public enum OrderStatus {
     NEW,
     ACTIVE,
-    SHIPPING,
+    PROCESSED,
     CANCELED,
 }
