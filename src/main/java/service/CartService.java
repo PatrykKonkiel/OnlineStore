@@ -1,8 +1,7 @@
 package service;
 
-import entity.Cart;
-import entity.CartItem;
-import entity.Product;
+import entity.*;
+import enums.OrderStatus;
 import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
@@ -43,14 +42,15 @@ public class CartService {
         return cart.getItems();
     }
 
-    public BigDecimal placeOrder() {
-        cart.getItems().forEach(cartItem -> {
-            Product product = productService.get(cartItem.getProduct().getId());
-            product.setAvailableQuantity(product.getAvailableQuantity() - cartItem.getQuantity());
-            productService.update(product);
-        });
-        BigDecimal totalPrice = cart.calculateTotalPrice();
+    public Order placeOrder(Long orderId, Client client) {
+        if(orderId == null || client == null){
+            throw new IllegalArgumentException("Order id and client cannot be null");
+        }
+        if(cart.getItems().isEmpty()){
+            throw new IllegalArgumentException("Cart cannot be empty");
+        }
+        Order order = new Order(orderId, client, cart.getItems(), cart.calculateTotalPrice(), OrderStatus.ACTIVE);
         cart.clear();
-        return totalPrice;
+        return order;
     }
 }

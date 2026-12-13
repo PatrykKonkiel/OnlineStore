@@ -7,19 +7,20 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Getter
-public class Oder {
+public class Order {
     private Long id;
     private Client client;
     private List<CartItem> items;
     private BigDecimal totalPrice;
     private OrderStatus status;
 
-    public Oder(Long id, Client client, List<CartItem> items, BigDecimal totalPrice, OrderStatus status) {
+    public Order(Long id, Client client, List<CartItem> items, BigDecimal totalPrice, OrderStatus status) {
+        validate(client,items);
         this.id = id;
         this.client = client;
         this.items = items;
         this.totalPrice = totalPrice;
-        this.status = status;
+        this.status = OrderStatus.NEW;
     }
 
     private void validate(Client client, List<CartItem> items) {
