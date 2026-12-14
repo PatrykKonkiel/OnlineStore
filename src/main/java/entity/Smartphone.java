@@ -11,8 +11,8 @@ public class Smartphone extends Product {
     private Battery battery;
     private PhoneColor phoneColor;
 
-    public Smartphone(long id, String name, BigDecimal price, int availableQuantity, Accessory accessory, Battery battery, PhoneColor phoneColor) {
-        super(id, name, price, availableQuantity);
+    public Smartphone(String name, BigDecimal price, int availableQuantity, Accessory accessory, Battery battery, PhoneColor phoneColor) {
+        super(name, price, availableQuantity);
         this.accessory = accessory;
         this.battery = battery;
         this.phoneColor = phoneColor;

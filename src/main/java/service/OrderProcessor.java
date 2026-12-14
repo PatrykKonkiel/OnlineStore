@@ -2,13 +2,16 @@ package service;
 
 import entity.Order;
 import entity.Product;
+import enums.OrderStatus;
 import lombok.RequiredArgsConstructor;
 
+import java.time.format.DateTimeFormatter;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class OrderProcessor {
     private final ProductService productService;
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm") ;
 
     public void processOrder(Order order) {
         order.getItems().forEach(cartItem -> {
@@ -22,6 +25,7 @@ public class OrderProcessor {
             product.setAvailableQuantity(product.getAvailableQuantity() - cartItem.getQuantity());
             productService.update(product);
         });
+        order.changeStatus(OrderStatus.PROCESSED);
     }
 
     public String generateInvoice(Order order) {
@@ -30,8 +34,8 @@ public class OrderProcessor {
                         cartItem.getQuantity(),
                         cartItem.getProduct().getPrice()))
                 .collect(Collectors.joining("\n"));
-        return String.format("Invoice: %nClient: %s%n%n%s%nTotal: %.2f zł%n",
-                order.getClient(), items, order.getTotalPrice());
+        return String.format("Invoice: %nDate:  %s%nClient: %s%n%n%s%nTotal: %.2f zł%n",
+                order.getCreatedAt().format(DATE_FORMATTER),order.getClient(), items, order.getTotalPrice());
     }
 
 }

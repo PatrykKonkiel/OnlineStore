@@ -101,8 +101,8 @@ public class CommandLineInterface {
         if (cartService.viewCart().isEmpty()) {
             System.out.println("Cart is empty");
         }
-        if(client == null){
-            client= readClientData();
+        if (client == null) {
+            client = readClientData();
         }
         Order order = cartService.placeOrder(nextOrderId, client);
         nextOrderId++;
