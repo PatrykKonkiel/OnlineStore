@@ -1,11 +1,8 @@
 package entity;
 
-import lombok.Getter;
-
 import java.math.BigDecimal;
 import java.util.*;
 
-@Getter
 public class Cart {
     private final Map<Long, CartItem> items = new LinkedHashMap<>();
 
