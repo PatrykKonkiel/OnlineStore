@@ -1,12 +1,11 @@
 package entity;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
-@RequiredArgsConstructor
+@AllArgsConstructor
 @Getter
 public class Client {
-    private Long id;
     private String name;
     private String lastName;
     private String email;

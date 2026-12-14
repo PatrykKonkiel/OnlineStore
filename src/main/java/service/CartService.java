@@ -10,6 +10,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CartService {
     private final ProductService productService;
+    private final OrderProcessor orderProcessor;
     private final Cart cart = new Cart();
 
     public void addToCart(Long productId, int quantity) {
@@ -50,6 +51,7 @@ public class CartService {
             throw new IllegalArgumentException("Cart cannot be empty");
         }
         Order order = new Order(orderId, client, cart.getItems(), cart.calculateTotalPrice(), OrderStatus.ACTIVE);
+        orderProcessor.processOrder(order);
         cart.clear();
         return order;
     }
