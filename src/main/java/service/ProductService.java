@@ -21,7 +21,7 @@ public class ProductService {
     }
 
     public void delete(long id) {
-        if (productRepository.existById(id)) {
+        if (!productRepository.existById(id)) {
             throw new IllegalArgumentException("Product with this id does not exist");
         }
         productRepository.deleteById(id);

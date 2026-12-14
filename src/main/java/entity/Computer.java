@@ -7,15 +7,16 @@ import enums.Storage;
 import lombok.Getter;
 
 import java.math.BigDecimal;
+
 @Getter
-public class Computer extends Product{
+public class Computer extends Product {
     private Processor processor;
     private Ram ram;
     private Storage storage;
     private GraphicCard graphicCard;
 
-    public Computer(long id, String name, BigDecimal price, int availableQuantity, Processor processor,Ram ram,Storage storage, GraphicCard graphicCard) {
-        super(id, name, price, availableQuantity);
+    public Computer(String name, BigDecimal price, int availableQuantity, Processor processor, Ram ram, Storage storage, GraphicCard graphicCard) {
+        super(name, price, availableQuantity);
         this.processor = processor;
         this.ram = ram;
         this.storage = storage;

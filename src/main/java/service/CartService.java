@@ -50,7 +50,7 @@ public class CartService {
         if(cart.getItems().isEmpty()){
             throw new IllegalArgumentException("Cart cannot be empty");
         }
-        Order order = new Order(orderId, client, cart.getItems(), cart.calculateTotalPrice(), OrderStatus.ACTIVE);
+        Order order = new Order(orderId, client, cart.getItems(), cart.calculateTotalPrice());
         orderProcessor.processOrder(order);
         cart.clear();
         return order;
