@@ -7,6 +7,7 @@ import model.Computer;
 import model.Product;
 import repository.ComputerRepository;
 import repository.ElectronicsRepository;
+import repository.OrderRepository;
 import repository.SmartphoneRepository;
 import service.*;
 
@@ -19,7 +20,8 @@ public class Main {
         ElectronicsService electronicsService = new ElectronicsService(new ElectronicsRepository());
         ProductFacade productFacade = new ProductFacade(computerService, smartphoneService, electronicsService);
         OrderProcessor orderProcessor = new OrderProcessor(productFacade);
-        CartService cartService = new CartService(productFacade,orderProcessor);
+        OrderService orderService = new OrderService(new OrderRepository());
+        CartService cartService = new CartService(productFacade,orderProcessor,orderService);
         CommandLineInterface commandLineInterface = new CommandLineInterface(productFacade,cartService,orderProcessor);
         Product computer = new Computer("ble ", BigDecimal.valueOf(1000),
                 5, Processor.AMD_RYZEN_5, Ram.GB_32, Storage.GB_512,
