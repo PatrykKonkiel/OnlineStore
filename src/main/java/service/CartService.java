@@ -1,5 +1,7 @@
 package service;
 
+import exception.EmptyCartException;
+import exception.OutOfStockException;
 import model.*;
 import lombok.RequiredArgsConstructor;
 
@@ -22,7 +24,7 @@ public class CartService {
         Product product = productFacade.get(type, productId);
         int requestedAmount = cart.getQuantity(product) + quantity;
         if (requestedAmount > product.getAvailableQuantity()) {
-            throw new IllegalArgumentException("There is not enough stock");
+            throw new OutOfStockException(product.getName());
         }
         product.setAvailableQuantity(product.getAvailableQuantity() - quantity);
         productFacade.update(product, product.getId());
@@ -32,7 +34,7 @@ public class CartService {
     public void removeFromCart(int position) {
         List<CartItem> items = cart.getItems();
         if (position < 1 || position > items.size()) {
-            throw new IllegalArgumentException("There is no item on the list");
+            throw new EmptyCartException();
         }
         CartItem cartItem = items.get(position - 1);
         Product product = cartItem.getProduct();
@@ -53,7 +55,7 @@ public class CartService {
             throw new IllegalArgumentException("Order id and client cannot be null");
         }
         if (cart.getItems().isEmpty()) {
-            throw new IllegalArgumentException("Cart cannot be empty");
+            throw new EmptyCartException();
         }
         Order order = new Order(orderId, client, cart.getItems(), cart.calculateTotalPrice());
         orderProcessor.processOrder(order);

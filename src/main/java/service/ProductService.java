@@ -1,5 +1,6 @@
 package service;
 
+import exception.ProductNotFoundException;
 import model.Product;
 import lombok.RequiredArgsConstructor;
 import repository.ProductRepository;
@@ -22,7 +23,7 @@ public class ProductService<T extends Product> {
 
     public void delete(Long id) {
         if (!productRepository.existById(id)) {
-            throw new IllegalArgumentException("Product with this id does not exist");
+            throw new ProductNotFoundException(id);
         }
         productRepository.deleteById(id);
     }
@@ -32,7 +33,7 @@ public class ProductService<T extends Product> {
             throw new IllegalArgumentException("Updated product cannot be null");
         }
         if (!productRepository.existById(id)) {
-            throw new IllegalArgumentException("Product with this id does not exist");
+            throw new ProductNotFoundException(id);
         }
         updatedProduct.setId(id);
         productRepository.replace(updatedProduct);
@@ -40,7 +41,7 @@ public class ProductService<T extends Product> {
 
     public Product get(Long id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Product with this id does not exist"));
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     public List<Product> getAll() {
