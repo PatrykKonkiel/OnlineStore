@@ -13,6 +13,7 @@ public class CartService {
     private final ProductFacade productFacade;
     private final OrderProcessor orderProcessor;
     private final Cart cart = new Cart();
+    private final OrderService orderService;
 
     public void addToCart(Class<? extends Product> type, Long productId, int quantity) {
         if (productId == null) {
@@ -59,6 +60,7 @@ public class CartService {
         }
         Order order = new Order(orderId, client, cart.getItems(), cart.calculateTotalPrice());
         orderProcessor.processOrder(order);
+        orderService.add(order);
         cart.clear();
         return order;
     }
