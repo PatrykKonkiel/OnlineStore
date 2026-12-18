@@ -1,7 +1,13 @@
-package service;
+package cli;
 
+import exception.EmptyCartException;
+import exception.EmptyProductListException;
+import exception.ShopException;
 import model.*;
 import lombok.RequiredArgsConstructor;
+import service.CartService;
+import service.OrderProcessor;
+import service.ProductFacade;
 
 import java.util.InputMismatchException;
 import java.util.List;
@@ -27,7 +33,6 @@ public class CommandLineInterface {
 
     private int readChoice() {
         System.out.println("""
-                                
                 1.Show products
                 2.Add to cart
                 3.Show cart
@@ -57,15 +62,17 @@ public class CommandLineInterface {
         } catch (InputMismatchException e) {
             scanner.nextLine();
             System.out.println("Input need to be number");
-        } catch (IllegalArgumentException e) {
+        } catch (ShopException e) {
             System.out.println("Error: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid input: " + e.getMessage());
         }
     }
 
     private void showProducts() {
         List<Product> products = productFacade.getAll();
         if (products.isEmpty()) {
-            throw new IllegalArgumentException("There is no products");
+            throw new EmptyProductListException();
         }
         products.stream().map(product -> product.getClass().getSimpleName() + "Id " + product.getId()
                         + " Name:" + product.getName() + " Available quantity:" + product.getAvailableQuantity())
@@ -123,7 +130,7 @@ public class CommandLineInterface {
     private void removeFromCart() {
         List<CartItem> cartItems = cartService.viewCart();
         if (cartItems.isEmpty()) {
-            throw new IllegalArgumentException("Cart is empty");
+            throw new EmptyCartException();
         }
         AtomicInteger number = new AtomicInteger(1);
         cartItems.stream().map(cartItem -> number.getAndIncrement() + "." + cartItem).forEach(System.out::println);
@@ -139,7 +146,7 @@ public class CommandLineInterface {
 
     private void placeOrder() {
         if (cartService.viewCart().isEmpty()) {
-            throw new IllegalArgumentException("Cart is empty");
+            throw new EmptyCartException();
         }
         if (client == null) {
             client = readClientData();
