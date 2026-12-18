@@ -1,17 +1,16 @@
 package service;
 
-import entity.CartItem;
-import entity.Client;
-import entity.Order;
-import entity.Product;
+import model.*;
 import lombok.RequiredArgsConstructor;
 
+import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @RequiredArgsConstructor
 public class CommandLineInterface {
-    private final ProductService productService;
+    private final ProductFacade productFacade;
     private final CartService cartService;
     private final OrderProcessor orderProcessor;
     private final Scanner scanner = new Scanner(System.in);
@@ -28,6 +27,7 @@ public class CommandLineInterface {
 
     private int readChoice() {
         System.out.println("""
+                                
                 1.Show products
                 2.Add to cart
                 3.Show cart
@@ -54,30 +54,60 @@ public class CommandLineInterface {
                 case 5 -> placeOrder();
                 default -> System.out.println("Chose from listed options");
             }
-        } catch (NumberFormatException e) {
+        } catch (InputMismatchException e) {
+            scanner.nextLine();
             System.out.println("Input need to be number");
         } catch (IllegalArgumentException e) {
-            System.out.printf("Error: " + e.getMessage());
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
     private void showProducts() {
-        List<Product> products = productService.getAll();
+        List<Product> products = productFacade.getAll();
         if (products.isEmpty()) {
             throw new IllegalArgumentException("There is no products");
         }
-        products.stream().map(product -> "Id " + product.getId()
+        products.stream().map(product -> product.getClass().getSimpleName() + "Id " + product.getId()
                         + " Name:" + product.getName() + " Available quantity:" + product.getAvailableQuantity())
                 .forEach(System.out::println);
     }
 
     private void addToCart() {
+        Class<? extends Product> type = null;
+        while (type == null) {
+            System.out.println(""" 
+                    Chose asset type:
+                    1 - Computer
+                    2 - Smartphone
+                    3 - Electronics
+                    0 - Back
+                    """);
+            int choice = scanner.nextInt();
+            scanner.nextLine();
+            if (choice == 0) {
+                return;
+            }
+            type = choseAsset(choice);
+        }
         System.out.println("Enter product id");
         long id = scanner.nextLong();
-        System.out.print("Enter quantity u want to buy");
+        System.out.println("Enter quantity u want to buy:");
         int quantity = scanner.nextInt();
-        cartService.addToCart(id, quantity);
+        scanner.nextLine();
+        cartService.addToCart(type, id, quantity);
         System.out.println("Added to cart");
+    }
+
+    private Class<? extends Product> choseAsset(int choice) {
+        return switch (choice) {
+            case 1 -> Computer.class;
+            case 2 -> Smartphone.class;
+            case 3 -> Electronics.class;
+            default -> {
+                System.out.println("Chose from listed options");
+                yield null;
+            }
+        };
     }
 
     private void showCart() {
@@ -91,15 +121,25 @@ public class CommandLineInterface {
     }
 
     private void removeFromCart() {
-        System.out.println("Enter product id");
-        long id = scanner.nextLong();
-        cartService.removeFromCart(id);
+        List<CartItem> cartItems = cartService.viewCart();
+        if (cartItems.isEmpty()) {
+            throw new IllegalArgumentException("Cart is empty");
+        }
+        AtomicInteger number = new AtomicInteger(1);
+        cartItems.stream().map(cartItem -> number.getAndIncrement() + "." + cartItem).forEach(System.out::println);
+        System.out.println("Enter product on list or 0 to go back");
+        int productNumber = scanner.nextInt();
+        scanner.nextLine();
+        if (productNumber == 0) {
+            return;
+        }
+        cartService.removeFromCart(productNumber);
         System.out.println("Product have been remove from cart");
     }
 
     private void placeOrder() {
         if (cartService.viewCart().isEmpty()) {
-            System.out.println("Cart is empty");
+            throw new IllegalArgumentException("Cart is empty");
         }
         if (client == null) {
             client = readClientData();

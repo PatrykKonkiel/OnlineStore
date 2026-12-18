@@ -1,9 +1,9 @@
-package entity;
+package model;
 
 import lombok.Getter;
+import lombok.ToString;
 
 import java.math.BigDecimal;
-
 @Getter
 public class CartItem {
     private Product product;
