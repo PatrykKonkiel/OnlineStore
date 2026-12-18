@@ -1,4 +1,4 @@
-package entity;
+package model;
 
 import enums.GraphicCard;
 import enums.Processor;
