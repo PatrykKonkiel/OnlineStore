@@ -13,6 +13,8 @@ import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.IntStream;
 
 @RequiredArgsConstructor
 public class CommandLineInterface {
@@ -20,7 +22,7 @@ public class CommandLineInterface {
     private final CartService cartService;
     private final OrderProcessor orderProcessor;
     private final Scanner scanner = new Scanner(System.in);
-    private long nextOrderId = 1;
+    private final AtomicLong nextOrderId = new AtomicLong(0);
     private Client client;
 
     public void start() {
@@ -74,8 +76,8 @@ public class CommandLineInterface {
         if (products.isEmpty()) {
             throw new EmptyProductListException();
         }
-        products.stream().map(product -> product.getClass().getSimpleName() + "Id " + product.getId()
-                        + " Name:" + product.getName() + " Available quantity:" + product.getAvailableQuantity())
+        products.stream().map(product -> product.getClass().getSimpleName() + " Id: " + product.getId()
+                        + " Name: " + product.getName() + " Available quantity: " + product.getAvailableQuantity())
                 .forEach(System.out::println);
     }
 
@@ -122,8 +124,11 @@ public class CommandLineInterface {
         if (cartItems.isEmpty()) {
             System.out.println("Cart is empty");
         }
-        cartItems.stream().map(cartItem -> "Id" + cartItem.getProduct().getId() + " Name:" + cartItem.getProduct().getName()
-                + " Quantity:" + cartItem.getQuantity()).forEach(System.out::println);
+        IntStream.range(0, cartItems.size()).mapToObj(index -> (index + 1)
+                        + ". " + cartItems.get(index).getClass().getSimpleName()
+                        + " Name:" + cartItems.get(index).getProduct().getName()
+                        + " Quantity:" + cartItems.get(index).getQuantity())
+                .forEach(System.out::println);
         System.out.println("Total: " + cartService.getTotalPrice() + "zł");
     }
 
@@ -151,10 +156,12 @@ public class CommandLineInterface {
         if (client == null) {
             client = readClientData();
         }
-        Order order = cartService.placeOrder(nextOrderId, client);
-        nextOrderId++;
-        System.out.println("Order has been placed with order number: " + order.getId());
-        System.out.println(orderProcessor.generateInvoice(order));
+        cartService.placeOrder(nextOrderId.incrementAndGet(), client)
+                .thenAccept(order -> System.out.println("Order "
+                        + order.getId() + " has been processed" + "\n" + orderProcessor.generateInvoice(order)))
+                .exceptionally(ex -> {
+                    throw new IllegalArgumentException("Order failed");
+                });
     }
 
     private Client readClientData() {
@@ -164,7 +171,7 @@ public class CommandLineInterface {
         String lastName = scanner.nextLine();
         System.out.println("Enter your email");
         String email = scanner.nextLine();
-        System.out.print("Enter your address");
+        System.out.println("Enter your address");
         String address = scanner.nextLine();
         return new Client(name, lastName, email, address);
     }

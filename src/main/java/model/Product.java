@@ -12,9 +12,9 @@ public abstract class Product {
     private String name;
     private BigDecimal price;
     @Setter
-    private int availableQuantity;
+    private volatile int availableQuantity;
 
-    public Product( String name, BigDecimal price, int availableQuantity) {
+    public Product(String name, BigDecimal price, int availableQuantity) {
         validate(price, availableQuantity);
         this.name = name;
         this.price = price;
@@ -29,7 +29,8 @@ public abstract class Product {
             throw new IllegalArgumentException("Quantity cannot be negative");
         }
     }
-    public BigDecimal finalPrice(){
+
+    public BigDecimal finalPrice() {
         return price;
     }
 

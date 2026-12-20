@@ -4,12 +4,13 @@ import model.Product;
 import lombok.RequiredArgsConstructor;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @RequiredArgsConstructor
 public class ProductRepository<T extends Product> {
 
-    private final Map<Long, T> products = new LinkedHashMap<>();
+    private final Map<Long, T> products = new ConcurrentHashMap<>();
     private final AtomicLong nextId = new AtomicLong(1);
 
     public void save(T product) {
@@ -21,7 +22,7 @@ public class ProductRepository<T extends Product> {
         products.remove(id);
     }
 
-    public Optional<Product> findById(long id) {
+    public Optional<T> findById(long id) {
         return Optional.ofNullable(products.get(id));
     }
 
@@ -33,7 +34,7 @@ public class ProductRepository<T extends Product> {
         return products.containsKey(id);
     }
 
-    public List<Product> findAll() {
+    public List<T> findAll() {
         return List.copyOf(products.values());
     }
 }

@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 @RequiredArgsConstructor
 public class CartService {
@@ -23,23 +24,18 @@ public class CartService {
             throw new IllegalArgumentException("Quantity cannot be negative or zero");
         }
         Product product = productFacade.get(type, productId);
-        int requestedAmount = cart.getQuantity(product) + quantity;
-        if (requestedAmount > product.getAvailableQuantity()) {
+        if (cart.getQuantity(product) + quantity > product.getAvailableQuantity()) {
             throw new OutOfStockException(product.getName());
         }
-        product.setAvailableQuantity(product.getAvailableQuantity() - quantity);
-        productFacade.update(product, product.getId());
         cart.addItem(new CartItem(product, quantity));
     }
 
     public void removeFromCart(int position) {
         List<CartItem> items = cart.getItems();
         if (position < 1 || position > items.size()) {
-            throw new EmptyCartException();
+            throw new IllegalArgumentException("There is no item on the list");
         }
         CartItem cartItem = items.get(position - 1);
-        Product product = cartItem.getProduct();
-        product.setAvailableQuantity(product.getAvailableQuantity() + cartItem.getQuantity());
         cart.removeItem(cartItem);
     }
 
@@ -51,7 +47,7 @@ public class CartService {
         return cart.getItems();
     }
 
-    public Order placeOrder(Long orderId, Client client) {
+    public CompletableFuture<Order> placeOrder(Long orderId, Client client) {
         if (orderId == null || client == null) {
             throw new IllegalArgumentException("Order id and client cannot be null");
         }
@@ -59,9 +55,11 @@ public class CartService {
             throw new EmptyCartException();
         }
         Order order = new Order(orderId, client, cart.getItems(), cart.calculateTotalPrice());
-        orderProcessor.processOrder(order);
-        orderService.add(order);
         cart.clear();
-        return order;
+        return orderProcessor.processAsyncOrder(order)
+                .thenApply(processed -> {
+                    orderService.add(processed);
+                    return processed;
+                });
     }
 }

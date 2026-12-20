@@ -44,7 +44,7 @@ public class ProductService<T extends Product> {
                 .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
-    public List<Product> getAll() {
+    public List<T> getAll() {
         return productRepository.findAll();
     }
 

@@ -1,10 +1,8 @@
 import cli.CommandLineInterface;
-import enums.GraphicCard;
-import enums.Processor;
-import enums.Ram;
-import enums.Storage;
+import enums.*;
 import model.Computer;
 import model.Product;
+import model.Smartphone;
 import repository.ComputerRepository;
 import repository.ElectronicsRepository;
 import repository.OrderRepository;
@@ -26,11 +24,13 @@ public class Main {
         Product computer = new Computer("ble ", BigDecimal.valueOf(1000),
                 5, Processor.AMD_RYZEN_5, Ram.GB_32, Storage.GB_512,
                 GraphicCard.RTX_4070);
+        Product smartphone = new Smartphone("abc",BigDecimal.valueOf(999),5, Accessory.CHARGER,Battery.MAH_4000,PhoneColor.BLACK);
 
         Product computer1 = new Computer("bleeeee ", BigDecimal.valueOf(1000),
                 5, Processor.AMD_RYZEN_5, Ram.GB_32, Storage.GB_512,
                 GraphicCard.RTX_4070);
         productFacade.add(computer);
+        productFacade.add(smartphone);
 //        productFacade.update(computer1,1L);
         commandLineInterface.start();
     }
