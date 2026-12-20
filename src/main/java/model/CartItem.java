@@ -16,7 +16,7 @@ public class CartItem {
     }
 
     public BigDecimal totalPrice() {
-        return product.getPrice().multiply(BigDecimal.valueOf(quantity));
+        return product.finalPrice().multiply(BigDecimal.valueOf(quantity));
     }
 
     public void increaseQuantity(int amount) {
