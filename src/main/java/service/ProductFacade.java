@@ -1,5 +1,6 @@
 package service;
 
+import enums.*;
 import lombok.RequiredArgsConstructor;
 import model.Computer;
 import model.Electronics;
@@ -76,5 +77,13 @@ public class ProductFacade {
         all.addAll(smartphoneService.getAll());
         all.addAll(electronicsService.getAll());
         return all;
+    }
+
+    public Computer configuredComputer(Long id, Processor processor, Ram ram, Storage storage, GraphicCard graphicCard) {
+        return computerService.configure(id, processor, ram, storage, graphicCard);
+    }
+
+    public Smartphone configuredSmartphone(Long id, Accessory accessory, Battery battery, PhoneColor phoneColor) {
+        return smartphoneService.configured(id, accessory, battery, phoneColor);
     }
 }

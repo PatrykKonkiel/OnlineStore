@@ -3,9 +3,11 @@ package model;
 import enums.Accessory;
 import enums.Battery;
 import enums.PhoneColor;
+import lombok.Getter;
 
 import java.math.BigDecimal;
 
+@Getter
 public class Smartphone extends Product {
     private Accessory accessory;
     private Battery battery;
@@ -24,5 +26,11 @@ public class Smartphone extends Product {
                 .add(accessory.getAdditionalPrice())
                 .add(battery.getAdditionalPrice())
                 .add(phoneColor.getAdditionalPrice());
+    }
+
+    @Override
+    public String descripiton() {
+        return super.descripiton()+" ["+ accessory.getDescription()+", "
+                + battery.getDisplayName()+", "+phoneColor.getDisplayName()+"]";
     }
 }

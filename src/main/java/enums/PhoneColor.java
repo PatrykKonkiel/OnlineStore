@@ -5,7 +5,7 @@ import lombok.Getter;
 import java.math.BigDecimal;
 
 @Getter
-public enum PhoneColor {
+public enum PhoneColor implements ConfigOption{
     BLACK("black", BigDecimal.valueOf(10)),
     WHITE("white", BigDecimal.ZERO),
     BLUE("blue", BigDecimal.valueOf(20)),
@@ -18,5 +18,15 @@ public enum PhoneColor {
     PhoneColor(String color, BigDecimal additionalPrice) {
         this.color = color;
         this.additionalPrice = additionalPrice;
+    }
+
+    @Override
+    public String getDisplayName() {
+        return color;
+    }
+
+    @Override
+    public BigDecimal additionalPrice() {
+        return additionalPrice;
     }
 }

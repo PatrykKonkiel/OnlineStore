@@ -4,7 +4,7 @@ import lombok.Getter;
 
 import java.math.BigDecimal;
 @Getter
-public enum Accessory {
+public enum Accessory implements ConfigOption {
     CASE("case", BigDecimal.valueOf(20)),
     CHARGER("charger", BigDecimal.valueOf(10)),
     HEADPHONES("headphones", BigDecimal.valueOf(15));
@@ -15,5 +15,15 @@ public enum Accessory {
     Accessory(String description, BigDecimal additionalPrice) {
         this.description = description;
         this.additionalPrice = additionalPrice;
+    }
+
+    @Override
+    public String getDisplayName() {
+        return description;
+    }
+
+    @Override
+    public BigDecimal additionalPrice() {
+        return additionalPrice;
     }
 }

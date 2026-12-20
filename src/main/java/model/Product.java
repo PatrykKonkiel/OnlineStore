@@ -2,9 +2,10 @@ package model;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 import java.math.BigDecimal;
-
+@ToString
 @Getter
 public abstract class Product {
     @Setter
@@ -32,6 +33,10 @@ public abstract class Product {
 
     public BigDecimal finalPrice() {
         return price;
+    }
+
+    public String descripiton(){
+        return getClass().getSimpleName()+" "+ name;
     }
 
 }

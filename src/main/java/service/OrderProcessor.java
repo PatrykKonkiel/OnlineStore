@@ -1,10 +1,12 @@
 package service;
 
+import model.CartItem;
 import model.Order;
 import enums.OrderStatus;
 import lombok.RequiredArgsConstructor;
 import model.Product;
 
+import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -42,7 +44,9 @@ public class OrderProcessor {
                         cartItem.getQuantity(),
                         cartItem.getProduct().finalPrice()))
                 .collect(Collectors.joining("\n"));
-        return String.format("Invoice: %nDate:  %s%nClient: %s%n%n%s%nTotal: %.2f zł%n",
-                order.getCreatedAt().format(DATE_FORMATTER), order.getClient(), items, order.getTotalPrice());
+        BigDecimal subtotal = order.getItems().stream().map(CartItem::totalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal discount = subtotal.subtract(order.getTotalPrice());
+        return String.format("Invoice: %nDate:  %s%nClient: %s%n%n%s%nPrice before discount: %.2f zł%nDiscount: -%.2f zł%nTotal: %.2f zł%n",
+                order.getCreatedAt().format(DATE_FORMATTER), order.getClient(), items, subtotal, discount, order.getTotalPrice());
     }
 }
