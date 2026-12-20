@@ -4,7 +4,7 @@ import lombok.Getter;
 
 import java.math.BigDecimal;
 @Getter
-public enum Processor {
+public enum Processor implements ConfigOption{
     INTEL_I5("Intel Core i5", BigDecimal.ZERO),
     INTEL_I7("Intel Core i7", BigDecimal.valueOf(600)),
     INTEL_I9("Intel Core i9", BigDecimal.valueOf(1500)),
@@ -17,5 +17,10 @@ public enum Processor {
     Processor(String displayName, BigDecimal additionalPrice) {
         this.displayName = displayName;
         this.additionalPrice = additionalPrice;
+    }
+
+    @Override
+    public BigDecimal additionalPrice() {
+        return additionalPrice;
     }
 }

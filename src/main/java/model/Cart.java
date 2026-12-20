@@ -1,11 +1,15 @@
 package model;
 
 
+import enums.PromoCode;
+
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 
 public class Cart {
     private final List<CartItem> items = new ArrayList<>();
+    private PromoCode promoCode;
 
     public void addItem(CartItem cartItem) {
         Optional<CartItem> existing = findItem(cartItem.getProduct());
@@ -32,6 +36,20 @@ public class Cart {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    public void applyPromoCode(PromoCode promoCode) {
+        this.promoCode = promoCode;
+    }
+
+    public BigDecimal calculateSubTotalPrice(){
+        BigDecimal subtotal = calculateTotalPrice();
+        if (promoCode == null){
+            return subtotal;
+        }
+        BigDecimal discount = subtotal.multiply(BigDecimal.valueOf(promoCode.getPercent()))
+                .divide(BigDecimal.valueOf(100),2, RoundingMode.HALF_UP);
+        return subtotal.subtract(discount);
+    }
+
     public int getQuantity(Product product) {
         return findItem(product).map(CartItem::getQuantity).orElse(0);
     }
@@ -42,5 +60,7 @@ public class Cart {
 
     public void clear() {
         items.clear();
+        promoCode = null;
+
     }
 }

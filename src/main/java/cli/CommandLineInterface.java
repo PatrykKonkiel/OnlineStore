@@ -1,5 +1,6 @@
 package cli;
 
+import enums.*;
 import exception.EmptyCartException;
 import exception.EmptyProductListException;
 import exception.ShopException;
@@ -76,8 +77,9 @@ public class CommandLineInterface {
         if (products.isEmpty()) {
             throw new EmptyProductListException();
         }
-        products.stream().map(product -> product.getClass().getSimpleName() + " Id: " + product.getId()
-                        + " Name: " + product.getName() + " Available quantity: " + product.getAvailableQuantity())
+        products.stream().map(product -> product.getClass().getSimpleName() + " Id: " + product.getId() + " "
+                        + product.descripiton() + " Available quantity: " + product.getAvailableQuantity()
+                        + " Price: " + product.finalPrice() + "zł")
                 .forEach(System.out::println);
     }
 
@@ -100,11 +102,74 @@ public class CommandLineInterface {
         }
         System.out.println("Enter product id");
         long id = scanner.nextLong();
+        scanner.nextLine();
+
+
+        Product product = productFacade.get(type, id);
+        Product configured = null;
+        if (product instanceof Computer || product instanceof Smartphone) {
+            int answer;
+            do {
+                System.out.println("""
+                        Do u want to configure
+                        1-Yes
+                        2-No
+                        """);
+                answer = scanner.nextInt();
+                scanner.nextLine();
+            } while (answer != 1 && answer != 2);
+            if (answer == 1) {
+                if (product instanceof Computer computer) {
+                    configured = configureComputer(computer);
+                } else {
+                    configured = configureSmartphone((Smartphone) product);
+                }
+            }
+        }
         System.out.println("Enter quantity u want to buy:");
         int quantity = scanner.nextInt();
         scanner.nextLine();
-        cartService.addToCart(type, id, quantity);
+        if (configured != null) {
+            cartService.addConfiguredToCart(configured, quantity);
+        } else {
+            cartService.addToCart(type, id, quantity);
+        }
         System.out.println("Added to cart");
+    }
+
+    private Computer configureComputer(Computer base) {
+        Processor processor = choose("Prcessor", Processor.values());
+        Ram ram = choose("Ram", Ram.values());
+        Storage storage = choose("Storage", Storage.values());
+        GraphicCard graphicCard = choose("Graphic", GraphicCard.values());
+        Computer configured = productFacade.configuredComputer(base.getId(), processor, ram, storage, graphicCard);
+        System.out.println("Base price: " + base.finalPrice() + "zł Configured price: " + configured.finalPrice());
+        return configured;
+    }
+
+    private Smartphone configureSmartphone(Smartphone base) {
+        Accessory accessory = choose("Accessory", Accessory.values());
+        Battery battery = choose("Battery", Battery.values());
+        PhoneColor phoneColor = choose("Color", PhoneColor.values());
+        Smartphone configured = productFacade.configuredSmartphone(base.getId(), accessory, battery, phoneColor);
+        System.out.println("Base price: " + base.finalPrice() + "zł Configured price: " + configured.finalPrice());
+        return configured;
+    }
+
+    private <E extends ConfigOption> E choose(String label, E[] options) {
+        System.out.println("\n" + label + ": ");
+        for (int i = 0; i < options.length; i++) {
+            System.out.println((i + 1) + ". " + options[i].getDisplayName()
+                    + " (+" + options[i].additionalPrice() + " zł)");
+        }
+        int choice = scanner.nextInt();
+        scanner.nextLine();
+        while (choice < 1 || choice > options.length) {
+            System.out.println("Choose from listed options");
+            choice = scanner.nextInt();
+            scanner.nextLine();
+        }
+        return options[choice - 1];
     }
 
     private Class<? extends Product> choseAsset(int choice) {
@@ -125,9 +190,10 @@ public class CommandLineInterface {
             System.out.println("Cart is empty");
         }
         IntStream.range(0, cartItems.size()).mapToObj(index -> (index + 1)
-                        + ". " + cartItems.get(index).getClass().getSimpleName()
+                        + ". " + cartItems.get(index).getProduct().getClass().getSimpleName()
                         + " Name:" + cartItems.get(index).getProduct().getName()
-                        + " Quantity:" + cartItems.get(index).getQuantity())
+                        + " Quantity:" + cartItems.get(index).getQuantity()
+                        + " Price: " + cartItems.get(index).totalPrice() + "zł")
                 .forEach(System.out::println);
         System.out.println("Total: " + cartService.getTotalPrice() + "zł");
     }
@@ -138,7 +204,9 @@ public class CommandLineInterface {
             throw new EmptyCartException();
         }
         AtomicInteger number = new AtomicInteger(1);
-        cartItems.stream().map(cartItem -> number.getAndIncrement() + "." + cartItem).forEach(System.out::println);
+        cartItems.stream().map(cartItem -> number.getAndIncrement() + "."
+                        + "Name: " + cartItem.getProduct().getName() + " Price:" + cartItem.getProduct().finalPrice())
+                .forEach(System.out::println);
         System.out.println("Enter product on list or 0 to go back");
         int productNumber = scanner.nextInt();
         scanner.nextLine();
@@ -156,12 +224,41 @@ public class CommandLineInterface {
         if (client == null) {
             client = readClientData();
         }
+        askPromoCode();
         cartService.placeOrder(nextOrderId.incrementAndGet(), client)
                 .thenAccept(order -> System.out.println("Order "
                         + order.getId() + " has been processed" + "\n" + orderProcessor.generateInvoice(order)))
                 .exceptionally(ex -> {
                     throw new IllegalArgumentException("Order failed");
                 });
+    }
+
+    private void askPromoCode() {
+        int answer;
+        do {
+            System.out.println("""
+                    Do you have a promo code?
+                    1-Yes
+                    2-No
+                    """);
+            answer = scanner.nextInt();
+            scanner.nextLine();
+        } while (answer != 1 && answer != 2);
+        if (answer == 2) {
+            return;
+        }
+        boolean applied = false;
+        while (!applied) {
+            System.out.println("Enter promo code or press 0 to continue without it");
+            String code = scanner.nextLine();
+            if (code.equals("0")) {
+                return;
+            } else {
+                cartService.applyPromoCode(code);
+                applied = true;
+            }
+        }
+        System.out.println("Promo code applied!");
     }
 
     private Client readClientData() {

@@ -32,4 +32,10 @@ public class Computer extends Product {
                 .add(graphicCard.getAdditionalPrice());
 
     }
+
+    @Override
+    public String descripiton() {
+        return super.descripiton() + " [" + processor.getDisplayName() + ", " + ram.getDisplayName()
+                + ", " + storage.getDisplayName() + ", " + graphicCard.getDisplayName() + "]";
+    }
 }

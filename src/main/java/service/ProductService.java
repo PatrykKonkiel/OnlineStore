@@ -39,7 +39,7 @@ public class ProductService<T extends Product> {
         productRepository.replace(updatedProduct);
     }
 
-    public Product get(Long id) {
+    public T get(Long id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
     }
