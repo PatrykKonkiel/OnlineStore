@@ -4,6 +4,7 @@ import enums.OrderStatus;
 import lombok.Getter;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -14,7 +15,7 @@ public class Order {
     private List<CartItem> items;
     private BigDecimal totalPrice;
     private OrderStatus status;
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     public Order(Long id, Client client, List<CartItem> items, BigDecimal totalPrice) {
         validate(client, items);
@@ -23,7 +24,7 @@ public class Order {
         this.items = items;
         this.totalPrice = totalPrice;
         this.status = OrderStatus.NEW;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = Instant.now();
     }
 
     private void validate(Client client, List<CartItem> items) {
@@ -33,6 +34,14 @@ public class Order {
         if (items == null || items.isEmpty()) {
             throw new IllegalArgumentException("Item list cannot be null or empty");
         }
+    }
+
+    public BigDecimal getSubtotal() {
+        return items.stream().map(CartItem::totalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public BigDecimal getDiscount() {
+        return getSubtotal().subtract(totalPrice);
     }
 
     public void changeStatus(OrderStatus status) {
