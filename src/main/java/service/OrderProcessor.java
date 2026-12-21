@@ -1,12 +1,11 @@
 package service;
 
-import model.CartItem;
 import model.Order;
 import enums.OrderStatus;
 import lombok.RequiredArgsConstructor;
 import model.Product;
 
-import java.math.BigDecimal;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -17,10 +16,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class OrderProcessor {
     private final ProductFacade productFacade;
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm z");
 
     /**
      * Checks stock for the ordered items, reduces available quantity of products and changes order status
+     *
      * @param order order to process
      */
     public synchronized void processOrder(Order order) {
@@ -40,8 +40,9 @@ public class OrderProcessor {
 
     /**
      * Process the order asynchronously
+     *
      * @param order order to process
-     * @return
+     * @return future completed with processed order
      */
     public CompletableFuture<Order> processAsyncOrder(Order order) {
         return CompletableFuture.supplyAsync(() -> {
@@ -52,6 +53,7 @@ public class OrderProcessor {
 
     /**
      * Generates invoice
+     *
      * @param order order to invoice
      * @return formatted invoice
      */
@@ -61,9 +63,9 @@ public class OrderProcessor {
                         cartItem.getQuantity(),
                         cartItem.getProduct().finalPrice()))
                 .collect(Collectors.joining("\n"));
-        BigDecimal subtotal = order.getItems().stream().map(CartItem::totalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal discount = subtotal.subtract(order.getTotalPrice());
-        return String.format("Invoice: %nDate:  %s%nClient: %s%n%n%s%nPrice before discount: %.2f zł%nDiscount: -%.2f zł%nTotal: %.2f zł%n",
-                order.getCreatedAt().format(DATE_FORMATTER), order.getClient(), items, subtotal, discount, order.getTotalPrice());
+        return String.format("Invoice: %nDate:  %s%n" +
+                        "Client: %s%n%n%s%nPrice before discount: %.2f zł%nDiscount: -%.2f zł%nTotal: %.2f zł%n",
+                order.getCreatedAt().atZone(ZoneId.systemDefault()).format(DATE_FORMATTER),
+                order.getClient(), items, order.getSubtotal(), order.getDiscount(), order.getTotalPrice());
     }
 }

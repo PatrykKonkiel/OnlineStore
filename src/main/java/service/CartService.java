@@ -50,7 +50,6 @@ public class CartService {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity cannot be negative or zero");
         }
-        Product base = productFacade.get(product.getClass(), product.getId());
         checkStock(product, quantity);
         cart.addItem(new CartItem(product, quantity));
     }
@@ -125,7 +124,7 @@ public class CartService {
         if (cart.getItems().isEmpty()) {
             throw new EmptyCartException();
         }
-        Order order = new Order(orderId, client, cart.getItems(), cart.calculateSubTotalPrice());
+        Order order = new Order(orderId, client, cart.getItems(), cart.calculateTotalPrice());
         cart.clear();
         return orderProcessor.processAsyncOrder(order)
                 .thenApply(processed -> {

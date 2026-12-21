@@ -51,7 +51,7 @@ public class Cart {
      * Calculates the price of all items before promo code discount
      * @return price of all items without discount
      */
-    public BigDecimal calculateTotalPrice() {
+    public BigDecimal calculateSubTotalPrice() {
         return items.stream()
                 .map(CartItem::totalPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -69,8 +69,8 @@ public class Cart {
      * Calculates price after promo code discount
      * @return total price with promo code applied or full price if promo code was not applied
      */
-    public BigDecimal calculateSubTotalPrice(){
-        BigDecimal subtotal = calculateTotalPrice();
+    public BigDecimal calculateTotalPrice(){
+        BigDecimal subtotal = calculateSubTotalPrice();
         if (promoCode == null){
             return subtotal;
         }
