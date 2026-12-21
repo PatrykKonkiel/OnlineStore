@@ -11,11 +11,18 @@ import java.time.format.DateTimeFormatter;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+/**
+ * Processes orders and generates invoice
+ */
 @RequiredArgsConstructor
 public class OrderProcessor {
     private final ProductFacade productFacade;
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
+    /**
+     * Checks stock for the ordered items, reduces available quantity of products and changes order status
+     * @param order order to process
+     */
     public synchronized void processOrder(Order order) {
         order.getItems().forEach(cartItem -> {
             Product product = productFacade.get(cartItem.getProduct().getClass(), cartItem.getProduct().getId());
@@ -31,6 +38,11 @@ public class OrderProcessor {
         order.changeStatus(OrderStatus.PROCESSED);
     }
 
+    /**
+     * Process the order asynchronously
+     * @param order order to process
+     * @return
+     */
     public CompletableFuture<Order> processAsyncOrder(Order order) {
         return CompletableFuture.supplyAsync(() -> {
             processOrder(order);
@@ -38,6 +50,11 @@ public class OrderProcessor {
         });
     }
 
+    /**
+     * Generates invoice
+     * @param order order to invoice
+     * @return formatted invoice
+     */
     public String generateInvoice(Order order) {
         String items = order.getItems().stream().map(cartItem -> String.format("%s x%d (%.2f zł/unit)",
                         cartItem.getProduct().getName(),

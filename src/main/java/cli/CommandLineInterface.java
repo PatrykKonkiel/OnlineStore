@@ -17,6 +17,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.IntStream;
 
+/**
+ * Command line interface of the shop
+ * Lets user browse products, manage cart and place order
+ */
 @RequiredArgsConstructor
 public class CommandLineInterface {
     private final ProductFacade productFacade;
@@ -26,6 +30,9 @@ public class CommandLineInterface {
     private final AtomicLong nextOrderId = new AtomicLong(0);
     private Client client;
 
+    /**
+     * Runs the main loop
+     */
     public void start() {
         int choice = readChoice();
         while (choice != 0) {
@@ -34,6 +41,11 @@ public class CommandLineInterface {
         }
     }
 
+    /**
+     * Displays the menu and reads user choice
+     *
+     * @return entered number by user
+     */
     private int readChoice() {
         System.out.println("""
                 1.Show products
@@ -52,6 +64,11 @@ public class CommandLineInterface {
         return choice;
     }
 
+    /**
+     * Executes the selected menu option and prints message
+     *
+     * @param choice menu option number
+     */
     private void options(int choice) {
         try {
             switch (choice) {
@@ -72,6 +89,9 @@ public class CommandLineInterface {
         }
     }
 
+    /**
+     * Prints all products with their type id class, description, available quantity and price
+     */
     private void showProducts() {
         List<Product> products = productFacade.getAll();
         if (products.isEmpty()) {
@@ -83,6 +103,9 @@ public class CommandLineInterface {
                 .forEach(System.out::println);
     }
 
+    /**
+     * Asks for product information and adds the product to cart
+     */
     private void addToCart() {
         Class<? extends Product> type = null;
         while (type == null) {
@@ -103,8 +126,6 @@ public class CommandLineInterface {
         System.out.println("Enter product id");
         long id = scanner.nextLong();
         scanner.nextLine();
-
-
         Product product = productFacade.get(type, id);
         Product configured = null;
         if (product instanceof Computer || product instanceof Smartphone) {
@@ -137,25 +158,42 @@ public class CommandLineInterface {
         System.out.println("Added to cart");
     }
 
+    /**
+     * Lets user choose computer components and prints prices
+     * @param base computer to configure
+     * @return configured computer
+     */
     private Computer configureComputer(Computer base) {
         Processor processor = choose("Prcessor", Processor.values());
         Ram ram = choose("Ram", Ram.values());
         Storage storage = choose("Storage", Storage.values());
         GraphicCard graphicCard = choose("Graphic", GraphicCard.values());
         Computer configured = productFacade.configuredComputer(base.getId(), processor, ram, storage, graphicCard);
-        System.out.println("Base price: " + base.finalPrice() + "zł Configured price: " + configured.finalPrice());
+        System.out.println("Base price: " + base.finalPrice() + "zł Configured price: " + configured.finalPrice()+" zł");
         return configured;
     }
 
+    /**
+     * Lets user choose smartphone components and prints prices
+     * @param base smartphone to configure
+     * @return configured smartphone
+     */
     private Smartphone configureSmartphone(Smartphone base) {
         Accessory accessory = choose("Accessory", Accessory.values());
         Battery battery = choose("Battery", Battery.values());
         PhoneColor phoneColor = choose("Color", PhoneColor.values());
         Smartphone configured = productFacade.configuredSmartphone(base.getId(), accessory, battery, phoneColor);
-        System.out.println("Base price: " + base.finalPrice() + "zł Configured price: " + configured.finalPrice());
+        System.out.println("Base price: " + base.finalPrice() + "zł Configured price: " + configured.finalPrice()+" zł");
         return configured;
     }
 
+    /**
+     * Displays the options with their additional prices and reads numbers until one from the list is entered
+     * @param label name of option group
+     * @param options options to choose from
+     * @return selected option
+     * @param <E> type of configuration option
+     */
     private <E extends ConfigOption> E choose(String label, E[] options) {
         System.out.println("\n" + label + ": ");
         for (int i = 0; i < options.length; i++) {
@@ -172,6 +210,11 @@ public class CommandLineInterface {
         return options[choice - 1];
     }
 
+    /**
+     * Maps a menu number to a product class
+     * @param choice number of the product type
+     * @return product class
+     */
     private Class<? extends Product> choseAsset(int choice) {
         return switch (choice) {
             case 1 -> Computer.class;
@@ -184,6 +227,9 @@ public class CommandLineInterface {
         };
     }
 
+    /**
+     * Prints cart items and total price
+     */
     private void showCart() {
         List<CartItem> cartItems = cartService.viewCart();
         if (cartItems.isEmpty()) {
@@ -198,6 +244,9 @@ public class CommandLineInterface {
         System.out.println("Total: " + cartService.getTotalPrice() + "zł");
     }
 
+    /**
+     * Lists carts items and lets user remove product on list
+     */
     private void removeFromCart() {
         List<CartItem> cartItems = cartService.viewCart();
         if (cartItems.isEmpty()) {
@@ -217,6 +266,10 @@ public class CommandLineInterface {
         System.out.println("Product have been remove from cart");
     }
 
+    /**
+     * Collects client data if needed, asks for promo code and places order asynchronously
+     * Prints the invoice on success
+     */
     private void placeOrder() {
         if (cartService.viewCart().isEmpty()) {
             throw new EmptyCartException();
@@ -229,10 +282,14 @@ public class CommandLineInterface {
                 .thenAccept(order -> System.out.println("Order "
                         + order.getId() + " has been processed" + "\n" + orderProcessor.generateInvoice(order)))
                 .exceptionally(ex -> {
-                    throw new IllegalArgumentException("Order failed");
+                    System.out.println("Order failed: " + ex.getMessage());
+                    return null;
                 });
     }
 
+    /**
+     * Asks whether the user has promo code and applies it
+     */
     private void askPromoCode() {
         int answer;
         do {
@@ -253,14 +310,21 @@ public class CommandLineInterface {
             String code = scanner.nextLine();
             if (code.equals("0")) {
                 return;
-            } else {
+            }
+            try {
                 cartService.applyPromoCode(code);
                 applied = true;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
         }
         System.out.println("Promo code applied!");
     }
 
+    /**
+     * Reads client data
+     * @return new client with entered data
+     */
     private Client readClientData() {
         System.out.println("Enter your name");
         String name = scanner.nextLine();
