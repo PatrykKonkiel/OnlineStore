@@ -23,6 +23,7 @@ public class ProductFacade {
 
     /**
      * Adds a product using the service that matches its type.
+     *
      * @param product product to add
      */
     public void add(Product product) {
@@ -42,8 +43,9 @@ public class ProductFacade {
 
     /**
      * Updates the product with the given id
+     *
      * @param product new product that will replace the old one
-     * @param id id of product to update
+     * @param id      id of product to update
      */
     public void update(Product product, Long id) {
         if (product == null) {
@@ -62,8 +64,9 @@ public class ProductFacade {
 
     /**
      * Deletes the product of the given type and id.
+     *
      * @param type class of product
-     * @param id id of product
+     * @param id   id of product
      */
     public void delete(Class<? extends Product> type, long id) {
         if (type == Computer.class) {
@@ -79,9 +82,10 @@ public class ProductFacade {
 
     /**
      * Retrieves the product of the given type and id
+     *
      * @param type type of product
-     * @param id id of product
-     * @return
+     * @param id   id of product
+     * @return product of given id
      */
     public Product get(Class<? extends Product> type, long id) {
         if (type == Computer.class) {
@@ -97,6 +101,7 @@ public class ProductFacade {
 
     /**
      * Returns list of all products
+     *
      * @return list of all products from all services
      */
     public List<Product> getAll() {
@@ -109,10 +114,11 @@ public class ProductFacade {
 
     /**
      * Configures the computer with selected components
-     * @param id id of computer
-     * @param processor computer processor
-     * @param ram computer ram
-     * @param storage computer storage
+     *
+     * @param id          id of computer
+     * @param processor   computer processor
+     * @param ram         computer ram
+     * @param storage     computer storage
      * @param graphicCard computer graphic card
      * @return configured computer
      */
@@ -122,9 +128,10 @@ public class ProductFacade {
 
     /**
      * Configures the smartphone with selected components
-     * @param id if od smartphone
-     * @param accessory accessory of smartphone
-     * @param battery battery of smartphone
+     *
+     * @param id         if od smartphone
+     * @param accessory  accessory of smartphone
+     * @param battery    battery of smartphone
      * @param phoneColor phone color
      * @return configured smartphone
      */

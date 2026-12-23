@@ -3,6 +3,7 @@ package enums;
 import lombok.Getter;
 
 import java.math.BigDecimal;
+
 @Getter
 public enum Ram implements ConfigOption {
     GB_8("8", BigDecimal.ZERO),

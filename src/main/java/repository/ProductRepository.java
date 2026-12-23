@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * Generic repository of products
  * Stores products in map keyed by id that is assigned by itself
+ *
  * @param <T> type of product stored in repository
  */
 @RequiredArgsConstructor
@@ -20,6 +21,7 @@ public class ProductRepository<T extends Product> {
 
     /**
      * Assigns id to product and stores it
+     *
      * @param product product to save
      */
     public void save(T product) {
@@ -29,6 +31,7 @@ public class ProductRepository<T extends Product> {
 
     /**
      * Deletes product by id
+     *
      * @param id id of product to delete
      */
     public void deleteById(long id) {
@@ -37,6 +40,7 @@ public class ProductRepository<T extends Product> {
 
     /**
      * Finds product by its id
+     *
      * @param id id of product to find
      * @return product found with given id
      */
@@ -46,6 +50,7 @@ public class ProductRepository<T extends Product> {
 
     /**
      * Replaces stored product that has the same id
+     *
      * @param product new product
      */
     public void replace(T product) {
@@ -54,6 +59,7 @@ public class ProductRepository<T extends Product> {
 
     /**
      * Checks whether product with given id exist
+     *
      * @param id id of product to check
      * @return true if product exists and false if it does not exist
      */
@@ -63,6 +69,7 @@ public class ProductRepository<T extends Product> {
 
     /**
      * Returns all stored products
+     *
      * @return copy of product list
      */
     public List<T> findAll() {

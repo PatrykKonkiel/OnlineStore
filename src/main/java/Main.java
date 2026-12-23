@@ -19,19 +19,19 @@ public class Main {
         ProductFacade productFacade = new ProductFacade(computerService, smartphoneService, electronicsService);
         OrderProcessor orderProcessor = new OrderProcessor(productFacade);
         OrderService orderService = new OrderService(new OrderRepository());
-        CartService cartService = new CartService(productFacade,orderProcessor,orderService);
-        CommandLineInterface commandLineInterface = new CommandLineInterface(productFacade,cartService,orderProcessor);
+        CartService cartService = new CartService(productFacade, orderProcessor, orderService);
+        CommandLineInterface commandLineInterface = new CommandLineInterface(productFacade, cartService, orderProcessor);
         Product computer = new Computer("ble ", BigDecimal.valueOf(1000),
                 5, Processor.AMD_RYZEN_5, Ram.GB_32, Storage.GB_512,
                 GraphicCard.RTX_4070);
-        Product smartphone = new Smartphone("abc",BigDecimal.valueOf(999),5, Accessory.CHARGER,Battery.MAH_4000,PhoneColor.BLACK);
+        Product smartphone = new Smartphone("abc", BigDecimal.valueOf(999), 5, Accessory.CHARGER, Battery.MAH_4000, PhoneColor.BLACK);
 
         Product computer1 = new Computer("bleeeee ", BigDecimal.valueOf(1000),
                 5, Processor.AMD_RYZEN_5, Ram.GB_32, Storage.GB_512,
                 GraphicCard.RTX_4070);
         productFacade.add(computer);
         productFacade.add(smartphone);
-//        productFacade.update(computer1,1L);
+        productFacade.add(computer1);
         commandLineInterface.start();
     }
 }

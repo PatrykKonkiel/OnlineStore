@@ -2,24 +2,24 @@ package model;
 
 import enums.OrderStatus;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
 public class Order {
+    @Setter
     private Long id;
     private Client client;
     private List<CartItem> items;
     private BigDecimal totalPrice;
-    private OrderStatus status;
+    private volatile OrderStatus status;
     private Instant createdAt;
 
-    public Order(Long id, Client client, List<CartItem> items, BigDecimal totalPrice) {
+    public Order(Client client, List<CartItem> items, BigDecimal totalPrice) {
         validate(client, items);
-        this.id = id;
         this.client = client;
         this.items = items;
         this.totalPrice = totalPrice;

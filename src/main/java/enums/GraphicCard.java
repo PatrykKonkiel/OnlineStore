@@ -3,6 +3,7 @@ package enums;
 import lombok.Getter;
 
 import java.math.BigDecimal;
+
 @Getter
 public enum GraphicCard implements ConfigOption {
     INTEGRATED("Integrated card", BigDecimal.ZERO),

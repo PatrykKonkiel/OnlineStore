@@ -14,7 +14,6 @@ import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.IntStream;
 
 /**
@@ -27,7 +26,6 @@ public class CommandLineInterface {
     private final CartService cartService;
     private final OrderProcessor orderProcessor;
     private final Scanner scanner = new Scanner(System.in);
-    private final AtomicLong nextOrderId = new AtomicLong(0);
     private Client client;
 
     /**
@@ -39,6 +37,7 @@ public class CommandLineInterface {
             options(choice);
             choice = readChoice();
         }
+        orderProcessor.shutdown();
     }
 
     /**
@@ -160,6 +159,7 @@ public class CommandLineInterface {
 
     /**
      * Lets user choose computer components and prints prices
+     *
      * @param base computer to configure
      * @return configured computer
      */
@@ -169,12 +169,13 @@ public class CommandLineInterface {
         Storage storage = choose("Storage", Storage.values());
         GraphicCard graphicCard = choose("Graphic", GraphicCard.values());
         Computer configured = productFacade.configuredComputer(base.getId(), processor, ram, storage, graphicCard);
-        System.out.println("Base price: " + base.finalPrice() + "zł Configured price: " + configured.finalPrice()+" zł");
+        System.out.println("Base price: " + base.finalPrice() + "zł Configured price: " + configured.finalPrice() + " zł");
         return configured;
     }
 
     /**
      * Lets user choose smartphone components and prints prices
+     *
      * @param base smartphone to configure
      * @return configured smartphone
      */
@@ -183,16 +184,17 @@ public class CommandLineInterface {
         Battery battery = choose("Battery", Battery.values());
         PhoneColor phoneColor = choose("Color", PhoneColor.values());
         Smartphone configured = productFacade.configuredSmartphone(base.getId(), accessory, battery, phoneColor);
-        System.out.println("Base price: " + base.finalPrice() + "zł Configured price: " + configured.finalPrice()+" zł");
+        System.out.println("Base price: " + base.finalPrice() + "zł Configured price: " + configured.finalPrice() + " zł");
         return configured;
     }
 
     /**
      * Displays the options with their additional prices and reads numbers until one from the list is entered
-     * @param label name of option group
+     *
+     * @param label   name of option group
      * @param options options to choose from
+     * @param <E>     type of configuration option
      * @return selected option
-     * @param <E> type of configuration option
      */
     private <E extends ConfigOption> E choose(String label, E[] options) {
         System.out.println("\n" + label + ": ");
@@ -212,6 +214,7 @@ public class CommandLineInterface {
 
     /**
      * Maps a menu number to a product class
+     *
      * @param choice number of the product type
      * @return product class
      */
@@ -278,13 +281,13 @@ public class CommandLineInterface {
             client = readClientData();
         }
         askPromoCode();
-        cartService.placeOrder(nextOrderId.incrementAndGet(), client)
+        cartService.placeOrder(client)
                 .thenAccept(order -> System.out.println("Order "
                         + order.getId() + " has been processed" + "\n" + orderProcessor.generateInvoice(order)))
                 .exceptionally(ex -> {
                     System.out.println("Order failed: " + ex.getMessage());
                     return null;
-                });
+                }).join();
     }
 
     /**
@@ -323,6 +326,7 @@ public class CommandLineInterface {
 
     /**
      * Reads client data
+     *
      * @return new client with entered data
      */
     private Client readClientData() {

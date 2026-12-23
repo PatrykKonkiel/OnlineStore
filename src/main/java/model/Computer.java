@@ -4,6 +4,7 @@ import enums.GraphicCard;
 import enums.Processor;
 import enums.Ram;
 import enums.Storage;
+import exception.MissingComponentsException;
 import lombok.Getter;
 
 import java.math.BigDecimal;
@@ -17,6 +18,9 @@ public class Computer extends Product {
 
     public Computer(String name, BigDecimal price, int availableQuantity, Processor processor, Ram ram, Storage storage, GraphicCard graphicCard) {
         super(name, price, availableQuantity);
+        if (processor == null || ram == null || storage == null || graphicCard == null) {
+            throw new MissingComponentsException();
+        }
         this.processor = processor;
         this.ram = ram;
         this.storage = storage;

@@ -3,6 +3,7 @@ package enums;
 import lombok.Getter;
 
 import java.math.BigDecimal;
+
 @Getter
 public enum Accessory implements ConfigOption {
     CASE("case", BigDecimal.valueOf(20)),

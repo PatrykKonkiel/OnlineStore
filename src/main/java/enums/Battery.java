@@ -3,6 +3,7 @@ package enums;
 import lombok.Getter;
 
 import java.math.BigDecimal;
+
 @Getter
 public enum Battery implements ConfigOption {
     MAH_4000("4000", BigDecimal.ZERO),

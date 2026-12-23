@@ -3,6 +3,7 @@ package model;
 import enums.Accessory;
 import enums.Battery;
 import enums.PhoneColor;
+import exception.MissingComponentsException;
 import lombok.Getter;
 
 import java.math.BigDecimal;
@@ -15,6 +16,9 @@ public class Smartphone extends Product {
 
     public Smartphone(String name, BigDecimal price, int availableQuantity, Accessory accessory, Battery battery, PhoneColor phoneColor) {
         super(name, price, availableQuantity);
+        if(accessory==null||battery==null||phoneColor==null){
+            throw new MissingComponentsException();
+        }
         this.accessory = accessory;
         this.battery = battery;
         this.phoneColor = phoneColor;
@@ -30,7 +34,7 @@ public class Smartphone extends Product {
 
     @Override
     public String descripiton() {
-        return super.descripiton()+" ["+ accessory.getDescription()+", "
-                + battery.getDisplayName()+", "+phoneColor.getDisplayName()+"]";
+        return super.descripiton() + " [" + accessory.getDescription() + ", "
+                + battery.getDisplayName() + ", " + phoneColor.getDisplayName() + "]";
     }
 }
