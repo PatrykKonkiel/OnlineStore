@@ -6,7 +6,7 @@ import repository.ElectronicsRepository;
 /**
  * Service for electronics
  */
-public class ElectronicsService extends ProductService<Electronics>{
+public class ElectronicsService extends ProductService<Electronics> {
     public ElectronicsService(ElectronicsRepository electronicsRepository) {
         super(electronicsRepository);
     }

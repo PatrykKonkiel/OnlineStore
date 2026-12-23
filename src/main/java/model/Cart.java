@@ -17,6 +17,7 @@ public class Cart {
     /**
      * Adds item to the cart
      * If product is already in cart the quantity increases
+     *
      * @param cartItem item to add
      */
     public void addItem(CartItem cartItem) {
@@ -30,6 +31,7 @@ public class Cart {
 
     /**
      * Removes item from cart
+     *
      * @param cartItem cart item to remove
      */
     public void removeItem(CartItem cartItem) {
@@ -38,6 +40,7 @@ public class Cart {
 
     /**
      * Finds item by product
+     *
      * @param product product to look for
      * @return item
      */
@@ -49,9 +52,10 @@ public class Cart {
 
     /**
      * Calculates the price of all items before promo code discount
+     *
      * @return price of all items without discount
      */
-    public BigDecimal calculateSubTotalPrice() {
+    private BigDecimal calculateSubTotalPrice() {
         return items.stream()
                 .map(CartItem::totalPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -59,6 +63,7 @@ public class Cart {
 
     /**
      * Sets promo code
+     *
      * @param promoCode promo code
      */
     public void applyPromoCode(PromoCode promoCode) {
@@ -67,20 +72,22 @@ public class Cart {
 
     /**
      * Calculates price after promo code discount
+     *
      * @return total price with promo code applied or full price if promo code was not applied
      */
-    public BigDecimal calculateTotalPrice(){
+    public BigDecimal calculateTotalPrice() {
         BigDecimal subtotal = calculateSubTotalPrice();
-        if (promoCode == null){
+        if (promoCode == null) {
             return subtotal;
         }
         BigDecimal discount = subtotal.multiply(BigDecimal.valueOf(promoCode.getPercent()))
-                .divide(BigDecimal.valueOf(100),2, RoundingMode.HALF_UP);
+                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
         return subtotal.subtract(discount);
     }
 
     /**
      * Returns item in the cart
+     *
      * @return copy of items list
      */
     public List<CartItem> getItems() {

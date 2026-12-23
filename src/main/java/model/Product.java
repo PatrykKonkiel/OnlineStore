@@ -5,6 +5,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.math.BigDecimal;
+
 @ToString
 @Getter
 public abstract class Product {
@@ -22,7 +23,7 @@ public abstract class Product {
         this.availableQuantity = availableQuantity;
     }
 
-    public void validate(BigDecimal price, int availableQuantity) {
+    private void validate(BigDecimal price, int availableQuantity) {
         if (price == null || price.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Price cannot be negative");
         }
@@ -35,8 +36,8 @@ public abstract class Product {
         return price;
     }
 
-    public String descripiton(){
-        return getClass().getSimpleName()+" "+ name;
+    public String descripiton() {
+        return getClass().getSimpleName() + " " + name;
     }
 
 }

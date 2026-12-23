@@ -16,6 +16,7 @@ public class OrderService {
 
     /**
      * Saves a new order
+     *
      * @param order order to save
      */
     public void add(Order order) {
@@ -27,6 +28,7 @@ public class OrderService {
 
     /**
      * Retrieves order with given id
+     *
      * @param id id of order
      * @return order with given id
      */
@@ -37,9 +39,10 @@ public class OrderService {
 
     /**
      * Returns all saved orders
+     *
      * @return list of all orders
      */
-    public List<Order> findAll(){
+    public List<Order> findAll() {
         return orderRepository.findALl();
     }
 }

@@ -9,6 +9,7 @@ import java.util.List;
 
 /**
  * Generic service providing validation and basic operations
+ *
  * @param <T> type of product handled by this service
  */
 @RequiredArgsConstructor
@@ -17,13 +18,14 @@ public class ProductService<T extends Product> {
 
     /**
      * Validates and saves a new product
+     *
      * @param product product to add
      */
     public void add(T product) {
         if (product == null) {
             throw new IllegalArgumentException("Product cannot be null");
         }
-        if (product.getId() !=null && productRepository.existById(product.getId())){
+        if (product.getId() != null && productRepository.existById(product.getId())) {
             throw new IllegalArgumentException("Product with this id already exists");
         }
         productRepository.save(product);
@@ -31,6 +33,7 @@ public class ProductService<T extends Product> {
 
     /**
      * Deletes product with given id
+     *
      * @param id id of product to delete
      */
     public void delete(Long id) {
@@ -42,8 +45,9 @@ public class ProductService<T extends Product> {
 
     /**
      * Replaces product with given id with new one
+     *
      * @param updatedProduct new product
-     * @param id id of product to update
+     * @param id             id of product to update
      */
     public void update(T updatedProduct, Long id) {
         if (updatedProduct == null) {
@@ -58,6 +62,7 @@ public class ProductService<T extends Product> {
 
     /**
      * Retrieves the product with given id
+     *
      * @param id id of product
      * @return product with given id
      */
@@ -68,6 +73,7 @@ public class ProductService<T extends Product> {
 
     /**
      * Returns all products of this type
+     *
      * @return list of products
      */
     public List<T> getAll() {

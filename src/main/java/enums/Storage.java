@@ -5,7 +5,7 @@ import lombok.Getter;
 import java.math.BigDecimal;
 
 @Getter
-public enum Storage implements ConfigOption{
+public enum Storage implements ConfigOption {
     GB_256("256", BigDecimal.ZERO),
     GB_512("512", BigDecimal.valueOf(200)),
     TB_1("1024", BigDecimal.valueOf(450)),

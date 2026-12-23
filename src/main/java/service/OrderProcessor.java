@@ -1,5 +1,6 @@
 package service;
 
+import exception.OutOfStockException;
 import model.Order;
 import enums.OrderStatus;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +9,8 @@ import model.Product;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 /**
@@ -16,6 +19,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class OrderProcessor {
     private final ProductFacade productFacade;
+    private final ExecutorService executor = Executors.newFixedThreadPool(4);
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm z");
 
     /**
@@ -27,7 +31,7 @@ public class OrderProcessor {
         order.getItems().forEach(cartItem -> {
             Product product = productFacade.get(cartItem.getProduct().getClass(), cartItem.getProduct().getId());
             if (product.getAvailableQuantity() < cartItem.getQuantity()) {
-                throw new IllegalArgumentException("There is not enough stock of" + product.getName());
+                throw new OutOfStockException("There is not enough stock of" + product.getName());
             }
         });
         order.getItems().forEach(cartItem -> {
@@ -48,7 +52,11 @@ public class OrderProcessor {
         return CompletableFuture.supplyAsync(() -> {
             processOrder(order);
             return order;
-        });
+        }, executor);
+    }
+
+    public void shutdown() {
+        executor.shutdown();
     }
 
     /**

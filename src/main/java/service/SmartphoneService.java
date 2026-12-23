@@ -16,9 +16,10 @@ public class SmartphoneService extends ProductService<Smartphone> {
 
     /**
      * Creates configured copy of an existing smartphone
-     * @param id id of base smartphone
-     * @param accessory selected accessory
-     * @param battery selected battery
+     *
+     * @param id         id of base smartphone
+     * @param accessory  selected accessory
+     * @param battery    selected battery
      * @param phoneColor selected phone color
      * @return configured smartphone
      */

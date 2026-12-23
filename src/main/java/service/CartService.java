@@ -22,9 +22,10 @@ public class CartService {
 
     /**
      * Adds product from store to cart after checking quantity of products
-     * @param type product class
+     *
+     * @param type      product class
      * @param productId id of product
-     * @param quantity requested quantity
+     * @param quantity  requested quantity
      */
     public void addToCart(Class<? extends Product> type, Long productId, int quantity) {
         if (productId == null) {
@@ -40,7 +41,8 @@ public class CartService {
 
     /**
      * Adds configured product to cart after checking quantity of products
-     * @param product configured product
+     *
+     * @param product  configured product
      * @param quantity requested quantity
      */
     public void addConfiguredToCart(Product product, int quantity) {
@@ -56,7 +58,8 @@ public class CartService {
 
     /**
      * Verifies that the quantity of requested product does not exceed available quantity of product
-     * @param product product to check
+     *
+     * @param product  product to check
      * @param quantity requested quantity
      */
     private void checkStock(Product product, int quantity) {
@@ -71,6 +74,7 @@ public class CartService {
 
     /**
      * Removes product from cart by its position on the list
+     *
      * @param position position of product on the list
      */
     public void removeFromCart(int position) {
@@ -84,6 +88,7 @@ public class CartService {
 
     /**
      * Applies promo code to the cart
+     *
      * @param code promo code
      */
     public void applyPromoCode(String code) {
@@ -96,6 +101,7 @@ public class CartService {
 
     /**
      * Returns total price of the cart
+     *
      * @return total price calculated by cart
      */
     public BigDecimal getTotalPrice() {
@@ -104,6 +110,7 @@ public class CartService {
 
     /**
      * Returns list of items currently in cart
+     *
      * @return list of cart items
      */
     public List<CartItem> viewCart() {
@@ -113,18 +120,18 @@ public class CartService {
     /**
      * Creates order from cart, clears the cart and processes the order asynchronously
      * Order is then saved
-     * @param orderId id of order
+     *
      * @param client client placing order
      * @return future holding the processed and saved order
      */
-    public CompletableFuture<Order> placeOrder(Long orderId, Client client) {
-        if (orderId == null || client == null) {
-            throw new IllegalArgumentException("Order id and client cannot be null");
+    public CompletableFuture<Order> placeOrder(Client client) {
+        if (client == null) {
+            throw new IllegalArgumentException("Client cannot be null");
         }
         if (cart.getItems().isEmpty()) {
             throw new EmptyCartException();
         }
-        Order order = new Order(orderId, client, cart.getItems(), cart.calculateTotalPrice());
+        Order order = new Order(client, cart.getItems(), cart.calculateTotalPrice());
         cart.clear();
         return orderProcessor.processAsyncOrder(order)
                 .thenApply(processed -> {

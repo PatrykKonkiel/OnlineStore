@@ -1,7 +1,7 @@
 package exception;
 
-public class ShopException extends RuntimeException{
-    public ShopException(String message){
+public class ShopException extends RuntimeException {
+    public ShopException(String message) {
         super(message);
     }
 }

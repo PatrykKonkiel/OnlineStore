@@ -4,6 +4,7 @@ import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.Optional;
+
 @Getter
 public enum PromoCode {
 
@@ -15,7 +16,8 @@ public enum PromoCode {
     PromoCode(int percent) {
         this.percent = percent;
     }
-    public static Optional<PromoCode> from(String text){
+
+    public static Optional<PromoCode> from(String text) {
         return Arrays.stream(values())
                 .filter(promoCode -> promoCode.name().equalsIgnoreCase(text.trim()))
                 .findFirst();
