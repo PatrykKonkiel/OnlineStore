@@ -1,0 +1,50 @@
+package model;
+
+import enums.OrderStatus;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+
+@Getter
+public class Order {
+    @Setter
+    private Long id;
+    private Client client;
+    private List<CartItem> items;
+    private BigDecimal totalPrice;
+    private volatile OrderStatus status;
+    private Instant createdAt;
+
+    public Order(Client client, List<CartItem> items, BigDecimal totalPrice) {
+        validate(client, items);
+        this.client = client;
+        this.items = items;
+        this.totalPrice = totalPrice;
+        this.status = OrderStatus.NEW;
+        this.createdAt = Instant.now();
+    }
+
+    private void validate(Client client, List<CartItem> items) {
+        if (client == null) {
+            throw new IllegalArgumentException("Client cannot be null");
+        }
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("Item list cannot be null or empty");
+        }
+    }
+
+    public BigDecimal getSubtotal() {
+        return items.stream().map(CartItem::totalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public BigDecimal getDiscount() {
+        return getSubtotal().subtract(totalPrice);
+    }
+
+    public void changeStatus(OrderStatus status) {
+        this.status = status;
+    }
+}
